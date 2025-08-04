@@ -30,37 +30,99 @@ datasets[["cr.r15.lei"]] <- readRDS("rds_files/anishiyama_cellranger.r15.lei_ann
 # struggling to write plots. We fix that here. This has not impacted any other analysis. #
 
 for ( i in 1:8 ) {
-	datasets[[i]]$cluster.annots <- datasets[[i]]$cluster.annots
+  datasets[[i]]$cluster.annots <- datasets[[i]]$cluster.annots
 }
+
+# Also, let's increase the label sizes and add some boxes for clarity. #
+
+# ORIGINAL CLUSTERS #
+
+# Louvain #
+png("dim_plots/cb_norm_r20_lou_seurat.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cb.r20.lou"]], reduction = "harmony", group.by = "seurat_clusters", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+png("dim_plots/cb_norm_r15_lou_seurat.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cb.r15.lou"]], reduction = "harmony", group.by = "seurat_clusters", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+png("dim_plots/cr_norm_r20_lou_seurat.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cr.r20.lou"]], reduction = "harmony", group.by = "seurat_clusters", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+png("dim_plots/cr_norm_r15_lou_seurat.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cr.r15.lou"]], reduction = "harmony", group.by = "seurat_clusters", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+
+# Leiden #
+png("dim_plots/cb_norm_r20_lei_seurat.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cb.r20.lei"]], reduction = "harmony", group.by = "seurat_clusters", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+png("dim_plots/cb_norm_r15_lei_seurat.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cb.r15.lei"]], reduction = "harmony", group.by = "seurat_clusters", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+png("dim_plots/cr_norm_r20_lei_seurat.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cr.r20.lei"]], reduction = "harmony", group.by = "seurat_clusters", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+png("dim_plots/cr_norm_r15_lei_seurat.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cr.r15.lei"]], reduction = "harmony", group.by = "seurat_clusters", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+
+# CELL-TYPE AT THE CELL LEVEL #
+
+# Louvain #
+png("dim_plots/cb_norm_r20_lou_cell.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cb.r20.lou"]], reduction = "harmony", group.by = "cell.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+png("dim_plots/cb_norm_r15_lou_cell.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cb.r15.lou"]], reduction = "harmony", group.by = "cell.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+png("dim_plots/cr_norm_r20_lou_cell.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cr.r20.lou"]], reduction = "harmony", group.by = "cell.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+png("dim_plots/cr_norm_r15_lou_cell.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cr.r15.lou"]], reduction = "harmony", group.by = "cell.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+
+# Leiden #
+png("dim_plots/cb_norm_r20_lei_cell.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cb.r20.lei"]], reduction = "harmony", group.by = "cell.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+png("dim_plots/cb_norm_r15_lei_cell.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cb.r15.lei"]], reduction = "harmony", group.by = "cell.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+png("dim_plots/cr_norm_r20_lei_cell.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cr.r20.lei"]], reduction = "harmony", group.by = "cell.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
+png("dim_plots/cr_norm_r15_lei_cell.png", width = 20, height = 12, units = "in", res = 400)
+  DimPlot(datasets[["cr.r15.lei"]], reduction = "harmony", group.by = "cell.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
+dev.off()
 
 # CELL-TYPE AT THE CLUSTER LEVEL #
 
 # Louvain #
 png("dim_plots/cb_norm_r20_lou_cluster.png", width = 20, height = 12, units = "in", res = 400)
-  DimPlot(datasets[["cb.r20.lou"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE)
+  DimPlot(datasets[["cb.r20.lou"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
 dev.off()
 png("dim_plots/cb_norm_r15_lou_cluster.png", width = 20, height = 12, units = "in", res = 400)
-  DimPlot(datasets[["cb.r15.lou"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE)
+  DimPlot(datasets[["cb.r15.lou"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
 dev.off()
 png("dim_plots/cr_norm_r20_lou_cluster.png", width = 20, height = 12, units = "in", res = 400)
-  DimPlot(datasets[["cr.r20.lou"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE)
+  DimPlot(datasets[["cr.r20.lou"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
 dev.off()
 png("dim_plots/cr_norm_r15_lou_cluster.png", width = 20, height = 12, units = "in", res = 400)
-  DimPlot(datasets[["cr.r15.lou"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE)
+  DimPlot(datasets[["cr.r15.lou"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
 dev.off()
 
 # Leiden #
 png("dim_plots/cb_norm_r20_lei_cluster.png", width = 20, height = 12, units = "in", res = 400)
-  DimPlot(datasets[["cb.r20.lei"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE)
+  DimPlot(datasets[["cb.r20.lei"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
 dev.off()
 png("dim_plots/cb_norm_r15_lei_cluster.png", width = 20, height = 12, units = "in", res = 400)
-  DimPlot(datasets[["cb.r15.lei"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE)
+  DimPlot(datasets[["cb.r15.lei"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
 dev.off()
 png("dim_plots/cr_norm_r20_lei_cluster.png", width = 20, height = 12, units = "in", res = 400)
-  DimPlot(datasets[["cr.r20.lei"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE)
+  DimPlot(datasets[["cr.r20.lei"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
 dev.off()
 png("dim_plots/cr_norm_r15_lei_cluster.png", width = 20, height = 12, units = "in", res = 400)
-  DimPlot(datasets[["cr.r15.lei"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE)
+  DimPlot(datasets[["cr.r15.lei"]], reduction = "harmony", group.by = "cluster.annots", label = TRUE, repel = TRUE, raster = FALSE, label.box = TRUE, label.size = 5)
 dev.off()
 
 #
