@@ -1,0 +1,41 @@
+#!/bin/bash
+#SBATCH -J anishiyama_s03
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=adam.rork@uconn.edu
+#SBATCH -o %x.o%j
+#SBATCH -e %x.e%j
+#SBATCH -p general
+#SBATCH -q general
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 1
+#SBATCH --mem=2G
+#SBATCH -t 00:30:00
+
+## description & notes ##
+#
+# Reorganize cellranger counts matrices for easier parsing
+#
+
+## settings & env variables ##
+#
+counts_dir="/core/cbc/core_projects/2025/anishiyama2025/counts_matrices"
+#
+
+## begin analysis ##
+
+# Move data to new directories for easier parsing #
+cd /core/cbc/core_projects/2025/anishiyama2025/01_counts/
+
+for dir in SC2400*/ ; do
+
+    dirname=$(echo "${dir}" | sed 's/\///g')
+
+    cp -Rv "${dirname}"/outs/raw_feature_bc_matrix/ "${counts_dir}"/raw/directories/"${dirname}"_raw_matrix
+    cp -v "${dirname}"/outs/raw_feature_bc_matrix.h5 "${counts_dir}"/raw/h5_files/"${dirname}"_raw_matrix.h5
+
+    cp -Rv "${dirname}"/outs/filtered_feature_bc_matrix/ "${counts_dir}"/filtered/directories/"${dirname}"_filtered_matrix
+    cp -v "${dirname}"/outs/filtered_feature_bc_matrix.h5 "${counts_dir}"/filtered/h5_files/"${dirname}"_filtered_matrix.h5
+
+done
+

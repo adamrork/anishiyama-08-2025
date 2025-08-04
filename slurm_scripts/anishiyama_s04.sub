@@ -1,0 +1,51 @@
+#!/bin/bash
+#SBATCH -J anishiyama_s04
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=adam.rork@uconn.edu
+#SBATCH -o %x.o%j
+#SBATCH -e %x.e%j
+#SBATCH -p gpu
+#SBATCH -q general
+#SBATCH -w mantis-025
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 12
+#SBATCH --mem=24G
+#SBATCH -t 12:00:00
+
+## description & notes ##
+#
+# Filter ambient RNA from raw matrices via CellBender
+#
+
+## settings & env variables ##
+#
+h5dir="/core/cbc/core_projects/2025/anishiyama2025/counts_matrices/raw/h5_files"
+
+source /home/FCAM/arork/software/venvs/cellBender/bin/activate
+#
+
+## begin analysis ##
+
+# Filter ambient RNA with CellBender #
+cd /core/cbc/core_projects/2025/anishiyama2025/02_ambient_filtering/
+
+for file in "${h5dir}"/*.h5 ; do
+
+    filebase=$(basename -s _raw_matrix.h5 "${file}")
+
+    mkdir -v "${filebase}"
+    cd "${filebase}"/
+
+    cellbender remove-background \
+        --input "${file}" \
+        --output "${filebase}"_cellbender.h5 \
+        --checkpoint ckpt.tar.gz \
+        --force-use-checkpoint \
+        --expected-cells 20000 \
+        --cuda
+
+    cd ..
+
+done
+

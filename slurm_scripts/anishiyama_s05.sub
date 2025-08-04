@@ -1,0 +1,39 @@
+#!/bin/bash
+#SBATCH -J anishiyama_s05
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=adam.rork@uconn.edu
+#SBATCH -o %x.o%j
+#SBATCH -e %x.e%j
+#SBATCH -p general
+#SBATCH -q general
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 2
+#SBATCH --mem=4G
+#SBATCH -t 01:00:00
+
+## description & notes ##
+#
+# Reformat the h5 file output by CellBender to be compatible with Seurat's Read10X_h5()
+#
+
+## settings & env variables ##
+#
+source /home/FCAM/arork/software/venvs/cellBender/bin/activate
+#
+
+## begin analysis ##
+
+# Reformat h5 files #
+cd /core/cbc/core_projects/2025/anishiyama2025/02_ambient_filtering/
+
+for dir in */ ; do
+
+	dirname=$(echo "${dir}" | sed s'/\///g')
+
+	ptrepack --complevel 5 \
+	    "${dirname}"/"${dirname}"_cellbender_filtered.h5:/matrix \
+	    "${dirname}"/"${dirname}"_cellbender_filtered_reformatted.h5:/matrix
+
+done
+

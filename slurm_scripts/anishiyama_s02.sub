@@ -1,0 +1,66 @@
+#!/bin/bash
+#SBATCH -J anishiyama_s02
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=adam.rork@uconn.edu
+#SBATCH -o %x.a%A.o%j
+#SBATCH -e %x.a%A.e%j
+#SBATCH -p general
+#SBATCH -q general
+#SBATCH -C amd_epyc_7713
+#SBATCH --array=[0-4]%5
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 32
+#SBATCH --mem=96G
+#SBATCH -t 24:00:00
+
+## description & notes ##
+#
+# Run cellranger on all FASTQ data to generate counts.
+#
+
+## settings & env variables ##
+#
+module load cellranger/8.0.1
+
+index="$SLURM_ARRAY_TASK_ID"
+
+INPUT_DIR='/core/cbc/core_projects/2025/anishiyama2025/raw_data'
+OUTPUT_DIR='/core/cbc/core_projects/2025/anishiyama2025/01_counts'
+REFERENCE_DIR='/isg/shared/databases/cellranger/refdata-gex-mm10-2020-A'
+
+FASTQ_NAMES=($(find "$INPUT_DIR"/SC* -type f -name "*.fastq.gz" -print0 | xargs -n1 -0 basename | sed 's/_S.*//g' | sort -u))
+SAMPLE_NAMES=($(find "$INPUT_DIR"/ -type d -name "SC*" -print0 | xargs -n1 -0 basename | sort))
+
+FNWHL="$(echo ${FASTQ_NAMES[$index]})"
+FNPFX="$(echo $FNWHL | sed 's/_.*//g')"
+
+SNWHL="$(echo ${SAMPLE_NAMES[$index]})"
+SNPFX="$(echo $SNWHL | sed 's/_.*//g')"
+SNSFX="$(echo $SNWHL | sed 's/.*_//g')"
+#
+
+## begin analysis ##
+
+cd "$OUTPUT_DIR"/
+
+echo "Main working directory: $(pwd)/"
+
+if [[ "$FNPFX" == "$SNPFX" ]] ; then
+
+    mkdir -v "$OUTPUT_DIR"/"$SNWHL"
+    echo "Generating counts for sample $SNWHL w/ cellranger..."
+    cellranger count \
+        --id="$SNWHL" \
+        --description="$SNSFX" \
+        --sample="$FNWHL" \
+        --transcriptome="$REFERENCE_DIR" \
+        --expect-cells=20000 \
+        --disable-ui \
+        --create-bam=true \
+        --include-introns=true \
+        --fastqs="$INPUT_DIR"/"$SNWHL" \
+        --output-dir="$OUTPUT_DIR"/"$SNWHL" \
+        --localcores=36 --localmem=96
+fi
+

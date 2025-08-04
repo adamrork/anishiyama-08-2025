@@ -1,0 +1,55 @@
+#!/bin/bash
+#SBATCH -J anishiyama_s01
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=adam.rork@uconn.edu
+#SBATCH -o %x.o%j
+#SBATCH -e %x.e%j
+#SBATCH -p general
+#SBATCH -q general
+#SBATCH -N 1
+#SBATCH -n 16
+#SBATCH -c 2
+#SBATCH --mem=16G
+#SBATCH -t 02:00:00
+
+## description & notes ##
+#
+# Generate FastQC and MultiQC reports for all samples
+#
+
+## settings & env variables ##
+#
+module load parallel/20240322
+module load fastqc/0.12.1
+module load MultiQC/1.15
+
+DIRS=$(echo "SC2400734_29-2-2 SC2400735_29-2-5 SC2400840_29-2-1 SC2400841_28-4-2 SC2400842_28-5-5" | tr ' ' '\n')
+SAMPLES=$(cut -f1 /core/cbc/core_projects/2025/anishiyama2025/supplement/samples.tsv)
+
+export INPUT_DIR='/core/cbc/core_projects/2025/anishiyama2025/raw_data'
+export OUTPUT_DIR='/core/cbc/core_projects/2025/anishiyama2025/00_initial_qc'
+#
+
+## begin analysis ##
+
+# Generate FastQC reports w/ MultiQC aggregation #
+
+cd "$OUTPUT_DIR"/
+
+echo "Main working directory: $(pwd)/"
+
+for sample in $(echo "$DIRS") ; do
+    mkdir -v "$OUTPUT_DIR"/"$sample"
+    mkdir -v "$OUTPUT_DIR"/"$sample"/fastqc_tmp
+done
+
+parallel -k -j14 "
+    cd $OUTPUT_DIR/{1}/
+
+    if [[ \$(echo {1} | sed 's/_.*//g') == \$(echo {2} | sed 's/_.*//g') ]] ; then
+        fastqc --dir $OUTPUT_DIR/{1}/fastqc_tmp/ --outdir $OUTPUT_DIR/{1}/ --threads 2 $INPUT_DIR/{1}/{2}_R1_001.fastq.gz $INPUT_DIR/{1}/{2}_R2_001.fastq.gz
+    fi
+" ::: "$DIRS" ::: "$SAMPLES"
+
+echo "$DIRS" | parallel -k -j5 "cd $OUTPUT_DIR/{}/ && multiqc ."
+

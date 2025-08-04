@@ -1,0 +1,76 @@
+#!/bin/bash
+#SBATCH -J anishiyama_s00
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=adam.rork@uconn.edu
+#SBATCH -o %x.o%j
+#SBATCH -e %x.e%j
+#SBATCH -p general
+#SBATCH -q general
+#SBATCH -N 1
+#SBATCH -n 8
+#SBATCH -c 1
+#SBATCH --mem=8G
+#SBATCH -t 02:00:00
+
+## description & notes ##
+#
+# Copy data to new working directories.
+#
+
+## settings & env variables ##
+#
+module load parallel/20240322
+
+SUFFIXES=$(echo "_R1_001.fastq.gz _R2_001.fastq.gz" | tr ' ' '\n')
+FEMALE_SAMPLES=$(echo "SC2400734_29-2-2 SC2400735_29-2-5" | tr ' ' '\n')
+MALE_SAMPLES=$(echo "SC2400840_29-2-1 SC2400841_28-4-2 SC2400842_28-5-5" | tr ' ' '\n')
+
+export FEMALE_DIR='/labs/Akiko/JAX_SC_DREAD_OPCs/Female_Samples_November_Run'
+export MALE_DIR='/labs/Akiko/JAX_SC_DREAD_OPCs/Male_Samples_December_Run'
+export OUTPUT_DIR='/core/cbc/core_projects/2025/anishiyama2025/raw_data'
+#
+
+## begin analysis ##
+
+cd "$OUTPUT_DIR"/
+
+echo "Main working directory: $(pwd)/"
+
+# Make some sample-specific FASTQ directories #
+for sample in $(echo "$FEMALE_SAMPLES $MALE_SAMPLES") ; do
+    mkdir -v "$sample"
+done
+
+# Copy the female data to their new directories #
+parallel -k -j4 "
+    md5sum $FEMALE_DIR/{1}/fastq/*{2} >> or_checksums.tsv
+    cp -v $FEMALE_DIR/{1}/fastq/*{2} $OUTPUT_DIR/{1}/
+    md5sum $OUTPUT_DIR/{1}/*{2} >> pt_checksums.tsv
+" ::: "$FEMALE_SAMPLES" ::: "$SUFFIXES"
+
+# Copy the male data to their new directories #
+parallel -k -j6 "
+    md5sum $MALE_DIR/{1}/fastq/*{2} >> or_checksums.tsv
+    cp -v $MALE_DIR/{1}/fastq/*{2} $OUTPUT_DIR/{1}/
+    md5sum $OUTPUT_DIR/{1}/*{2} >> pt_checksums.tsv
+" ::: "$MALE_SAMPLES" ::: "$SUFFIXES"
+
+# Check the original (or) and post-transfer (pt) checksums and move to supplement. #
+if diff <(sed 's/\/.*\///g' or_checksums.tsv | sort -k1,1) <(sed 's/\/.*\///g' pt_checksums.tsv | sort -k1,1)
+then
+    echo ""
+    echo "#####################################"
+    echo "### File transfer was successful! ###"
+    echo "#####################################"
+    echo ""
+else
+    echo ""
+    echo "#################################"
+    echo "### File transfer has failed! ###"
+    echo "#################################"
+    echo ""
+fi
+
+mv -v or_checksums.tsv /core/cbc/core_projects/2025/anishiyama2025/supplement/
+mv -v pt_checksums.tsv /core/cbc/core_projects/2025/anishiyama2025/supplement/
+

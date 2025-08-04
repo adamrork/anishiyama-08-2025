@@ -1,0 +1,37 @@
+#!/bin/bash
+#SBATCH -J anishiyama_s06
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=adam.rork@uconn.edu
+#SBATCH -o %x.o%j
+#SBATCH -e %x.e%j
+#SBATCH -p general
+#SBATCH -q general
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 1
+#SBATCH --mem=2G
+#SBATCH -t 00:30:00
+
+## description & notes ##
+#
+# Reorganize counts matrices for easier parsing
+#
+
+## settings & env variables ##
+#
+cellbender_dir="/core/cbc/core_projects/2025/anishiyama2025/02_ambient_filtering"
+#
+
+## begin analysis ##
+
+# Move data to new directories for easier parsing #
+cd /core/cbc/core_projects/2025/anishiyama2025/counts_matrices/
+
+mkdir -pv cellbender_filtered
+
+cp -v "${cellbender_dir}"/SC2400*/*_cellbender_filtered_reformatted.h5 cellbender_filtered/
+
+# Retroactively rename the "raw" and "filtered" directories to reflect that they are cellranger outputs. 
+mv -v filtered cellranger_filtered
+mv -v raw cellranger_raw
+
